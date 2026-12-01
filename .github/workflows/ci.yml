@@ -10,7 +10,15 @@ jobs:
   validate:
     runs-on: [self-hosted, Windows]
     steps:
-      - uses: actions/checkout@v4
+      - name: Get code (plain git, no action)
+        shell: pwsh
+        run: |
+          if (-not (Test-Path .git)) {
+            git init | Out-Null
+            git remote add origin https://github.com/Arun-Shankar-Sanil-Kumar/ai-demo-cpy.git
+          }
+          git fetch --depth 1 origin $env:GITHUB_SHA
+          git checkout --force FETCH_HEAD
 
       - name: Write DB config
         shell: pwsh
