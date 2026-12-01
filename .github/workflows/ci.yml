@@ -1,31 +1,25 @@
 name: CI
+
 on:
   push:
     branches: [main]
   pull_request:
   workflow_dispatch:
+
 jobs:
   validate:
-    runs-on: windows-latest
+    runs-on: [self-hosted, Windows]
     steps:
       - uses: actions/checkout@v4
 
-      - name: Check artifacts
+      - name: Write DB config
         shell: pwsh
+        env:
+          DB_CONFIG_JSON: ${{ secrets.DB_CONFIG_JSON }}
         run: |
-          $required = 'schema.sql', 'mock_data.sql', 'validation_report.md'
-          $missing = $required | Where-Object { -not (Test-Path $_) }
-          if ($missing) {
-            Write-Error "Missing: $($missing -join ', ')"
-            exit 1
-          }
-          Write-Host "[ OK ] all artifacts present"
+          New-Item -ItemType Directory -Force -Path config | Out-Null
+          Set-Content -Path config/db.config.json -Value $env:DB_CONFIG_JSON
 
-      - name: Check validation result
+      - name: Run preflight
         shell: pwsh
-        run: |
-          if (-not (Select-String -Path validation_report.md -Pattern 'PASS' -Quiet)) {
-            Write-Error "validation_report.md does not report PASS"
-            exit 1
-          }
-          Write-Host "[ OK ] validation PASS"
+        run: ./scripts/preflight.ps1
