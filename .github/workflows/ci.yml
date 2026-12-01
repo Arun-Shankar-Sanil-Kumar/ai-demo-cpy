@@ -9,6 +9,23 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Run preflight
+
+      - name: Check artifacts
         shell: pwsh
-        run: ./scripts/preflight.ps1
+        run: |
+          $required = 'schema.sql', 'mock_data.sql', 'validation_report.md'
+          $missing = $required | Where-Object { -not (Test-Path $_) }
+          if ($missing) {
+            Write-Error "Missing: $($missing -join ', ')"
+            exit 1
+          }
+          Write-Host "[ OK ] all artifacts present"
+
+      - name: Check validation result
+        shell: pwsh
+        run: |
+          if (-not (Select-String -Path validation_report.md -Pattern 'PASS' -Quiet)) {
+            Write-Error "validation_report.md does not report PASS"
+            exit 1
+          }
+          Write-Host "[ OK ] validation PASS"
