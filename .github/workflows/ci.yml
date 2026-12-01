@@ -11,7 +11,7 @@ jobs:
     runs-on: [self-hosted, Windows]
     steps:
       - name: Get code (plain git, no action)
-        shell: pwsh
+        shell: powershell
         run: |
           if (-not (Test-Path .git)) {
             git init | Out-Null
@@ -21,7 +21,7 @@ jobs:
           git checkout --force FETCH_HEAD
 
       - name: Write DB config
-        shell: pwsh
+        shell: powershell
         env:
           DB_CONFIG_JSON: ${{ secrets.DB_CONFIG_JSON }}
         run: |
@@ -29,5 +29,5 @@ jobs:
           Set-Content -Path config/db.config.json -Value $env:DB_CONFIG_JSON
 
       - name: Run preflight
-        shell: pwsh
+        shell: powershell
         run: ./scripts/preflight.ps1
