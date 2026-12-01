@@ -1,0 +1,12 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "type": "command",
+        "command": "powershell -NoProfile -ExecutionPolicy Bypass -File ./scripts/approval-gate.ps1",
+        "windows": "powershell -NoProfile -ExecutionPolicy Bypass -File ./scripts/approval-gate.ps1",
+        "timeout": 15
+      }
+    ]
+  }
+}

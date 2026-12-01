@@ -1,0 +1,14 @@
+# Secrets - never commit real credentials
+config/db.config.json
+config/.env
+.env
+
+# Generated artifacts (optional - remove if you want them tracked)
+# data_model.md
+# schema.sql
+# mock_data.sql
+# queries.sql
+# timings.json
+# tuning_notes.md
+# validation_report.md
+# progress_report.md
